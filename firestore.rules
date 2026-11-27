@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'avatarColor', 'avatarGlyph', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'email', 'avatarColor', 'avatarGlyph', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.avatarColor is string && data.avatarColor.size() >= 1 && data.avatarColor.size() <= 40 &&
+        data.avatarGlyph is string && data.avatarGlyph.size() >= 1 && data.avatarGlyph.size() <= 8 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLearningState(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'readKeys', 'mem', 'sessions', 'bookmarks', 'notes',
+          'quiz', 'goals', 'settings', 'daily', 'diffWords', 'gamification',
+          'clientUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'lastRead', 'readKeys', 'mem', 'sessions', 'bookmarks', 'notes',
+          'quiz', 'goals', 'settings', 'daily', 'diffWords', 'gamification',
+          'clientUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        (!('lastRead' in data) || data.lastRead == null || (data.lastRead is map && data.lastRead.keys().hasAll(['s', 'a']) && data.lastRead.keys().hasOnly(['s', 'a']) && data.lastRead.s is number && data.lastRead.a is number)) &&
+        data.readKeys is list && data.readKeys.size() <= 7000 && (data.readKeys.size() == 0 || data.readKeys[0] is string) &&
+        data.mem is map &&
+        data.sessions is list && data.sessions.size() <= 250 && (data.sessions.size() == 0 || data.sessions[0] is map) &&
+        data.bookmarks is list && data.bookmarks.size() <= 1000 && (data.bookmarks.size() == 0 || data.bookmarks[0] is map) &&
+        data.notes is list && data.notes.size() <= 1000 && (data.notes.size() == 0 || data.notes[0] is map) &&
+        data.quiz is list && data.quiz.size() <= 100 && (data.quiz.size() == 0 || data.quiz[0] is map) &&
+        data.goals is map &&
+        data.settings is map &&
+        data.daily is map &&
+        data.diffWords is map &&
+        data.gamification is map &&
+        data.clientUpdatedAt is number && data.clientUpdatedAt >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRecitationEntry(data, userId, entryId) {
+      return data.keys().hasAll([
+          'ownerId', 'entryId', 'ts', 'surah', 'ayah', 'mode', 'durationMs',
+          'score', 'accuracyScore', 'pronunciationScore', 'fluencyScore', 'tajweedScore',
+          'transcript', 'analysis', 'strengths', 'improvements', 'tajweedObservations',
+          'pacing', 'voiceResponseText', 'wordFeedback', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'entryId', 'ts', 'surah', 'ayah', 'mode', 'durationMs',
+          'score', 'accuracyScore', 'pronunciationScore', 'fluencyScore', 'tajweedScore',
+          'transcript', 'analysis', 'strengths', 'improvements', 'tajweedObservations',
+          'pacing', 'voiceResponseText', 'wordFeedback', 'createdAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.entryId is string && data.entryId.size() >= 1 && data.entryId.size() <= 128 && data.entryId.matches('^[a-zA-Z0-9_\\-]+$') && data.entryId == entryId &&
+        data.ts is number &&
+        data.surah is int && data.surah >= 1 && data.surah <= 114 &&
+        data.ayah is int && data.ayah >= 1 && data.ayah <= 286 &&
+        data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 32 &&
+        data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 600000 &&
+        data.score is number && data.score >= 0 && data.score <= 100 &&
+        data.accuracyScore is number && data.accuracyScore >= 0 && data.accuracyScore <= 100 &&
+        data.pronunciationScore is number && data.pronunciationScore >= 0 && data.pronunciationScore <= 100 &&
+        data.fluencyScore is number && data.fluencyScore >= 0 && data.fluencyScore <= 100 &&
+        data.tajweedScore is number && data.tajweedScore >= 0 && data.tajweedScore <= 100 &&
+        data.transcript is string && data.transcript.size() <= 4000 &&
+        data.analysis is string && data.analysis.size() <= 4000 &&
+        data.strengths is list && data.strengths.size() <= 20 && (data.strengths.size() == 0 || data.strengths[0] is string) &&
+        data.improvements is list && data.improvements.size() <= 20 && (data.improvements.size() == 0 || data.improvements[0] is string) &&
+        data.tajweedObservations is list && data.tajweedObservations.size() <= 30 && (data.tajweedObservations.size() == 0 || data.tajweedObservations[0] is map) &&
+        data.pacing is map &&
+        data.voiceResponseText is string && data.voiceResponseText.size() <= 2000 &&
+        data.wordFeedback is list && data.wordFeedback.size() <= 400 && (data.wordFeedback.size() == 0 || data.wordFeedback[0] is map) &&
+        data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Strictly owner-only read; no blanket reads or user scraping
+      allow get: if isValidId(userId) && isOwner(userId) && isVerifiedUser();
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'avatarColor', 'avatarGlyph', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isVerifiedUser() && isOwner(userId);
+
+      match /state/{stateId} {
+        allow get: if isValidId(userId) && isValidId(stateId) && stateId == 'main' &&
+          isOwner(userId) && isVerifiedUser() && parentUserExists(userId);
+        allow list: if false;
+
+        allow create: if isValidId(userId) && isValidId(stateId) && stateId == 'main' &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidLearningState(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isValidId(userId) && isValidId(stateId) && stateId == 'main' &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidLearningState(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastRead', 'readKeys', 'mem', 'sessions', 'bookmarks', 'notes',
+            'quiz', 'goals', 'settings', 'daily', 'diffWords', 'gamification',
+            'clientUpdatedAt', 'updatedAt'
+          ]) &&
+          parentUserExists(userId);
+
+        allow delete: if isValidId(userId) && isValidId(stateId) && stateId == 'main' &&
+          isVerifiedUser() && isOwner(userId) && parentUserExists(userId);
+      }
+
+      match /recitationHistory/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) &&
+          isOwner(userId) && isVerifiedUser() && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && isVerifiedUser() &&
+          resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) && isValidId(entryId) &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidRecitationEntry(incoming(), userId, entryId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId) && isValidId(entryId) &&
+          isVerifiedUser() && isOwner(userId) && parentUserExists(userId);
+      }
+    }
+  }
+}

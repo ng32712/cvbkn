@@ -1,0 +1,545 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Inter", "Space Grotesk", "Segoe UI", sans-serif;
+  --font-quran: "Amiri Quran", "Amiri", serif;
+
+  /* Refined color palette - preserving Noor identity but more subtle */
+  --color-forest: #1a3a30;
+  --color-forest-deep: #0f2620;
+  --color-forest-soft: #234a3e;
+  --color-cream: #f8f5f0;
+  --color-paper: #fdfbf7;
+  --color-burg: #8b3a4a;
+  --color-burg-deep: #6d2d3a;
+  --color-lav: #d4c5e8;
+  --color-lav-deep: #7b68ae;
+  --color-sun: #f4d35e;
+  --color-sun-deep: #e6c04a;
+  --color-blush: #f7c5d0;
+  --color-blush-deep: #d87a94;
+  --color-ink: #1a2520;
+  --color-sage: #8fa898;
+  --color-night: #0d1f18;
+  --color-nightcard: #1a3028;
+
+  /* Premium shadows - softer, more elegant */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(244, 211, 94, 0.15);
+
+  /* Classic Noor card pop / hard shadows used across pages */
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-sm: 3px 3px 0 0 var(--color-ink);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.font-quran {
+  font-family: var(--font-quran);
+  line-height: 2.4;
+}
+
+.shadow-hard {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.shadow-hard-sm {
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+}
+
+.card-pop {
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-pop:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ring-anim {
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+/* ---------- Premium glass effects ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-dark {
+  background: rgba(26, 58, 48, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Premium cards ---------- */
+.card-premium {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-premium:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.card-soft {
+  background: var(--color-paper);
+  border-radius: 1rem;
+  border: 1px solid rgba(26, 37, 32, 0.08);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Subtle textures ---------- */
+.grain {
+  position: relative;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+/* ---------- Islamic geometric pattern & grid textures ---------- */
+.pattern-islamic {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30z' fill='none' stroke='%231a3a30' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(26, 37, 32, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dot-grid-light {
+  background-image: radial-gradient(rgba(248, 245, 240, 0.2) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ---------- Word-by-word recitation chips ---------- */
+.word-chip {
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.word-ok {
+  background-color: var(--color-sun);
+  color: var(--color-ink);
+}
+
+.word-current {
+  background-color: var(--color-lav);
+  color: var(--color-ink);
+  transform: translateY(-2px);
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
+
+.word-review {
+  background-color: var(--color-blush);
+  color: var(--color-ink);
+}
+
+.recording {
+  box-shadow: 0 0 0 3px var(--color-burg), 6px 6px 0 0 var(--color-ink);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+}
+
+.floaty {
+  animation: floaty 5.5s ease-in-out infinite;
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* ---------- Scrollbar ---------- */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(26, 58, 48, 0.2);
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(26, 58, 48, 0.3);
+}
+
+/* ---------- Selection ---------- */
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+/* ---------- Dark mode ---------- */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background: #0b1914;
+  color: #f4efe6;
+}
+
+.dark .dot-grid {
+  background-image: radial-gradient(rgba(248, 245, 240, 0.11) 1px, transparent 1px);
+}
+
+.dark .shadow-hard {
+  box-shadow: 4px 4px 0 0 #040b08;
+}
+
+.dark .shadow-hard-sm {
+  box-shadow: 3px 3px 0 0 #040b08;
+}
+
+.dark .card-pop {
+  border-color: rgba(244, 239, 230, 0.26);
+  box-shadow: 4px 4px 0 0 #040b08;
+}
+
+.dark .card-pop:hover {
+  box-shadow: 2px 2px 0 0 #040b08;
+}
+
+.dark .card-premium {
+  background: #162d24;
+  color: #f4efe6;
+  border: 1px solid rgba(244, 239, 230, 0.12);
+}
+
+.dark .card-soft {
+  background: #142820;
+  color: #f4efe6;
+  border-color: rgba(244, 239, 230, 0.1);
+}
+
+.dark .glass {
+  background: rgba(20, 40, 32, 0.78);
+  border-color: rgba(244, 239, 230, 0.14);
+}
+
+/* Dark surface overrides */
+.dark .bg-cream,
+.dark .bg-cream\/95,
+.dark .bg-cream\/70,
+.dark .bg-cream\/60 {
+  background-color: #0e2019;
+  color: #f4efe6;
+}
+
+.dark .bg-paper,
+.dark .bg-paper\/90,
+.dark .bg-paper\/85,
+.dark .bg-white {
+  background-color: #162d24;
+  color: #f4efe6;
+}
+
+.dark .bg-ink {
+  background-color: #f4efe6;
+  color: #1a2520;
+}
+
+.dark .bg-ink.text-cream,
+.dark .bg-ink .text-cream {
+  color: #1a2520;
+}
+
+/* Translucent tint containers on dark surfaces */
+.dark .bg-lav\/35,
+.dark .bg-lav\/40 {
+  background-color: rgba(123, 104, 174, 0.22);
+  color: #f4efe6;
+}
+
+.dark .bg-sun\/30,
+.dark .bg-sun\/40,
+.dark .bg-sun\/20,
+.dark .bg-sun\/15,
+.dark .bg-sun\/10 {
+  background-color: rgba(244, 211, 94, 0.16);
+  color: #f4efe6;
+}
+
+.dark .bg-blush\/40 {
+  background-color: rgba(216, 122, 148, 0.18);
+  color: #f4efe6;
+}
+
+.dark .bg-forest\/5,
+.dark .bg-forest\/10 {
+  background-color: rgba(244, 239, 230, 0.08);
+}
+
+/* Text colors on dark surfaces */
+.dark .text-ink {
+  color: #f4efe6;
+}
+.dark .text-ink\/80 {
+  color: rgba(244, 239, 230, 0.86);
+}
+.dark .text-ink\/75 {
+  color: rgba(244, 239, 230, 0.8);
+}
+.dark .text-ink\/70 {
+  color: rgba(244, 239, 230, 0.76);
+}
+.dark .text-ink\/65 {
+  color: rgba(244, 239, 230, 0.72);
+}
+.dark .text-ink\/60 {
+  color: rgba(244, 239, 230, 0.68);
+}
+.dark .text-ink\/55 {
+  color: rgba(244, 239, 230, 0.64);
+}
+.dark .text-ink\/50 {
+  color: rgba(244, 239, 230, 0.6);
+}
+.dark .text-ink\/45 {
+  color: rgba(244, 239, 230, 0.55);
+}
+.dark .text-ink\/40 {
+  color: rgba(244, 239, 230, 0.5);
+}
+.dark .text-ink\/30 {
+  color: rgba(244, 239, 230, 0.38);
+}
+.dark .text-ink\/25 {
+  color: rgba(244, 239, 230, 0.3);
+}
+.dark .text-ink\/20 {
+  color: rgba(244, 239, 230, 0.25);
+}
+
+.dark .text-forest,
+.dark .text-forest-soft {
+  color: #86d9b3;
+}
+.dark .text-burg {
+  color: #f291a4;
+}
+.dark .text-lav-deep {
+  color: #c4b5fd;
+}
+.dark .text-sun-deep {
+  color: #f4d35e;
+}
+
+/* Borders on dark surfaces */
+.dark .border-ink {
+  border-color: rgba(244, 239, 230, 0.26);
+}
+.dark .border-ink\/10,
+.dark .border-ink\/15,
+.dark .border-ink\/20,
+.dark .border-ink\/25,
+.dark .border-ink\/30,
+.dark .border-ink\/40 {
+  border-color: rgba(244, 239, 230, 0.18);
+}
+.dark .divide-ink\/8 > :not(:last-child) {
+  border-color: rgba(244, 239, 230, 0.12);
+}
+
+/* Preserve crisp dark ink inside solid bright pastel containers */
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45, .word-ok, .word-current, .word-review) {
+  color: #1a2520;
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) :is(.text-ink, .text-ink\/80, .text-ink\/75, .text-ink\/70, .text-ink\/65, .text-ink\/60, .text-ink\/55, .text-ink\/50, .text-ink\/45, .text-ink\/40) {
+  color: rgba(26, 37, 32, 0.8);
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) .text-ink {
+  color: #1a2520;
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) .text-burg {
+  color: #8b3a4a;
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) .text-lav-deep {
+  color: #5b4896;
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) .bg-ink {
+  background-color: #1a2520;
+  color: #f8f5f0;
+}
+
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-sun\/70, .bg-sun\/60, .bg-sun\/55, .bg-sun\/50, .bg-lav\/70, .bg-lav\/60, .bg-lav\/55, .bg-blush\/60, .bg-blush\/50, .bg-blush\/45) .border-ink {
+  border-color: #1a2520;
+}
+
+/* Re-apply light text inside dark subcards nested inside pastel sections */
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-lav\/60) :is(.bg-paper, .bg-cream) {
+  color: #f4efe6;
+}
+.dark :is(.bg-sun, .bg-lav, .bg-blush, .bg-lav\/60) :is(.bg-paper, .bg-cream) :is(.text-ink, .text-ink\/80, .text-ink\/75, .text-ink\/70, .text-ink\/65, .text-ink\/60, .text-ink\/55, .text-ink\/50) {
+  color: rgba(244, 239, 230, 0.8);
+}
+
+/* Form controls in dark mode */
+.dark input,
+.dark textarea,
+.dark select {
+  color: #f4efe6;
+}
+
+.dark select option {
+  background-color: #162d24;
+  color: #f4efe6;
+}
+
+.dark .hover\:bg-cream:hover {
+  background-color: #1e3b30;
+}
+.dark .hover\:bg-sun:hover,
+.dark .hover\:bg-sun\/60:hover,
+.dark .hover\:bg-sun\/50:hover,
+.dark .hover\:bg-sun\/40:hover {
+  color: #1a2520;
+}
+.dark .hover\:bg-blush:hover,
+.dark .hover\:bg-blush\/50:hover,
+.dark .hover\:bg-lav:hover,
+.dark .hover\:bg-lav\/50:hover {
+  color: #1a2520;
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Focus states ---------- */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-sun);
+  outline-offset: 2px;
+}

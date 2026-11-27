@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile stored privately for the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Learner display name.",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "maxLength": 160
+        },
+        "avatarColor": {
+          "type": "string",
+          "description": "Avatar badge CSS token.",
+          "maxLength": 40
+        },
+        "avatarGlyph": {
+          "type": "string",
+          "description": "Single-character avatar monogram.",
+          "maxLength": 8
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "name", "email", "avatarColor", "avatarGlyph", "createdAt", "updatedAt"]
+    },
+    "UserLearningState": {
+      "title": "UserLearningState",
+      "description": "Complete learner progress, bookmarks, notes, memorization state, goals, voice calibration settings, and gamification.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this state document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastRead": {
+          "type": "object",
+          "description": "Last surah and ayah opened in the Mushaf reader."
+        },
+        "readKeys": {
+          "type": "array",
+          "description": "List of read surah:ayah keys."
+        },
+        "mem": {
+          "type": "object",
+          "description": "Per-ayah spaced-repetition memorization records."
+        },
+        "sessions": {
+          "type": "array",
+          "description": "Recent practice/memorization session logs."
+        },
+        "bookmarks": {
+          "type": "array",
+          "description": "Saved ayah bookmarks."
+        },
+        "notes": {
+          "type": "array",
+          "description": "Personal study notes per ayah."
+        },
+        "quiz": {
+          "type": "array",
+          "description": "Tajweed quiz results."
+        },
+        "goals": {
+          "type": "object",
+          "description": "Daily reading, weekly memorization, and target surah goals."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Theme, language, reader sizing, reciter, and voice calibration thresholds."
+        },
+        "daily": {
+          "type": "object",
+          "description": "Daily activity buckets keyed by YYYY-MM-DD."
+        },
+        "diffWords": {
+          "type": "object",
+          "description": "Counts of difficult Arabic words flagged during practice."
+        },
+        "gamification": {
+          "type": "object",
+          "description": "XP, level, streak, and unlocked achievements."
+        },
+        "clientUpdatedAt": {
+          "type": "number",
+          "description": "Client epoch ms of the mutation used for conflict resolution."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "readKeys",
+        "mem",
+        "sessions",
+        "bookmarks",
+        "notes",
+        "quiz",
+        "goals",
+        "settings",
+        "daily",
+        "diffWords",
+        "gamification",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecitationHistoryRecord": {
+      "title": "RecitationHistoryRecord",
+      "description": "Analyzed Qur'an recitation evaluation entry with per-word feedback and Tajweed notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this recitation history record.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryId": {
+          "type": "string",
+          "description": "Unique recitation entry identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ts": {
+          "type": "number",
+          "description": "Attempt epoch timestamp in milliseconds."
+        },
+        "surah": {
+          "type": "number",
+          "description": "Surah number (1-114)."
+        },
+        "ayah": {
+          "type": "number",
+          "description": "Ayah number within the surah."
+        },
+        "mode": {
+          "type": "string",
+          "description": "Practice mode identifier.",
+          "maxLength": 32
+        },
+        "durationMs": {
+          "type": "number",
+          "description": "Attempt duration in milliseconds."
+        },
+        "score": {
+          "type": "number",
+          "description": "Overall recitation score (0-100)."
+        },
+        "accuracyScore": {
+          "type": "number",
+          "description": "Word accuracy sub-score (0-100)."
+        },
+        "pronunciationScore": {
+          "type": "number",
+          "description": "Pronunciation sub-score (0-100)."
+        },
+        "fluencyScore": {
+          "type": "number",
+          "description": "Fluency sub-score (0-100)."
+        },
+        "tajweedScore": {
+          "type": "number",
+          "description": "Tajweed sub-score (0-100)."
+        },
+        "transcript": {
+          "type": "string",
+          "description": "Recognized Arabic transcript.",
+          "maxLength": 4000
+        },
+        "analysis": {
+          "type": "string",
+          "description": "Localized backend recitation evaluation summary.",
+          "maxLength": 4000
+        },
+        "strengths": {
+          "type": "array",
+          "description": "Observed recitation strengths."
+        },
+        "improvements": {
+          "type": "array",
+          "description": "Actionable improvement suggestions."
+        },
+        "tajweedObservations": {
+          "type": "array",
+          "description": "Detected Tajweed rule observations."
+        },
+        "pacing": {
+          "type": "object",
+          "description": "Recitation pacing metrics and advice."
+        },
+        "voiceResponseText": {
+          "type": "string",
+          "description": "Spoken coach summary text.",
+          "maxLength": 2000
+        },
+        "wordFeedback": {
+          "type": "array",
+          "description": "Per-word status, confidence, and Tajweed feedback."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved to Firestore."
+        }
+      },
+      "required": [
+        "ownerId",
+        "entryId",
+        "ts",
+        "surah",
+        "ayah",
+        "mode",
+        "durationMs",
+        "score",
+        "accuracyScore",
+        "pronunciationScore",
+        "fluencyScore",
+        "tajweedScore",
+        "transcript",
+        "analysis",
+        "strengths",
+        "improvements",
+        "tajweedObservations",
+        "pacing",
+        "voiceResponseText",
+        "wordFeedback",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile document keyed by Firebase UID."
+    },
+    "/users/{userId}/state/{stateId}": {
+      "schema": { "$ref": "#/entities/UserLearningState" },
+      "description": "Full persisted learning progress, settings, calibration, bookmarks, notes, and memorization state."
+    },
+    "/users/{userId}/recitationHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/RecitationHistoryRecord" },
+      "description": "Per-attempt AI recitation analysis records with word-level feedback."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Noor",
+  "description": "Noor — Your personal Qur'an learning journey. Read, memorize, practice, and grow with AI-powered recitation tracking.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
